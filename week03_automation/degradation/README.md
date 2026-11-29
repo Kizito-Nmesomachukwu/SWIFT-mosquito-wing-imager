@@ -10,7 +10,7 @@ the same quantity as in the Week 2 calculation (MTF = 0.49 at NA 0.06).
 | File | Purpose |
 |---|---|
 | `imager_model.py` | OTF of a circular pupil with defocus (numerical, scalar paraxial), Poisson-Gaussian noise, resampling to 300 px, list of degradation levels |
-| `prepare_dataset.py` | downloads 4 taxa of the Sauer et al. (2024) wing dataset from Dryad, cuts square crops of equal field of view |
+| `prepare_dataset.py` | reads 4 taxa of the Sauer et al. (2024) wing dataset (zips downloaded from Dryad in a browser; Dryad refuses script downloads), cuts square crops of equal field of view |
 | `make_synthetic.py` | synthetic wings with one coarse and one fine feature, to test the pipeline without the dataset |
 | `run_study.py` | trains on clean crops, tests on every degradation level, writes `results.csv` and plots |
 | `degradation_study_colab.ipynb` | the whole run on Colab (GPU) |
@@ -53,7 +53,7 @@ wings and a real classifier behave like this is what the Colab run on the datase
 pip install numpy scipy scikit-image pillow matplotlib torch torchvision requests
 python make_synthetic.py synth 60
 python run_study.py --data synth --model small --epochs 20 --out results_synthetic
-python prepare_dataset.py --out wings          # real wings, about 1 GB download
+python prepare_dataset.py --out wings --zips zips   # real wings: the 4 zips from Dryad, downloaded in a browser
 python run_study.py --data wings --model resnet18 --pretrained --out results_real
 ```
 
