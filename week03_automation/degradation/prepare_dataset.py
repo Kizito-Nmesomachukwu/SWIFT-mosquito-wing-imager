@@ -9,7 +9,8 @@ The pixel size is estimated from the wing length: the median wing in the subset 
 taken as WING_MM long (change it once the real scale of the images is known).
 
     python prepare_dataset.py --out wings --taxa An_plumbeus Ae_albopictus An_claviger Cq_richiardii
-If the download is blocked, download the zips in a browser and pass --zips <folder>.
+Dryad now refuses script downloads (HTTP 401): download the zips in a browser and pass
+--zips <folder> (file names unchanged, e.g. An_plumbeus.zip).
 """
 import argparse
 import csv
@@ -54,6 +55,9 @@ def download(taxa, zip_dir):
             continue
         print("downloading", t)
         with s.get(links[f"{t}.zip"], stream=True, timeout=600) as r:
+            if r.status_code == 401:
+                raise SystemExit(f"Dryad refused the download of {t}.zip (login required). Download the zips "
+                                 f"in a browser from https://doi.org/10.5061/dryad.vx0k6djz9 and pass --zips <folder>.")
             r.raise_for_status()
             with open(path, "wb") as f:
                 for chunk in r.iter_content(1 << 20):
