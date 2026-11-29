@@ -1,0 +1,15 @@
+time_s,slide,field,pos_steps,pos_mm,file
+6.539,0,0,1500,60.00,dark.png
+6.840,0,0,1500,60.00,flat.png
+10.050,1,1,1500,60.00,slide1_field1.png
+11.059,1,2,1875,75.00,slide1_field2.png
+12.066,1,3,2250,90.00,slide1_field3.png
+13.074,1,4,2625,105.00,slide1_field4.png
+19.860,2,1,1500,60.00,slide2_field1.png
+20.868,2,2,1875,75.00,slide2_field2.png
+21.876,2,3,2250,90.00,slide2_field3.png
+22.883,2,4,2625,105.00,slide2_field4.png
+29.688,3,1,1500,60.00,slide3_field1.png
+30.697,3,2,1875,75.00,slide3_field2.png
+31.705,3,3,2250,90.00,slide3_field3.png
+32.713,3,4,2625,105.00,slide3_field4.png
