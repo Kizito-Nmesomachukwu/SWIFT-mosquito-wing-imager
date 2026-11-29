@@ -1,0 +1,53 @@
+177 train, 117 test, classes ['Ae_albopictus', 'An_claviger', 'An_plumbeus', 'Cq_richiardii'], device cuda
+training views ready (139 s)
+training on clean views
+  epoch  1/15  loss 0.632
+  epoch  2/15  loss 0.284
+  epoch  3/15  loss 0.261
+  epoch  4/15  loss 0.261
+  epoch  5/15  loss 0.150
+  epoch  6/15  loss 0.139
+  epoch  7/15  loss 0.121
+  epoch  8/15  loss 0.106
+  epoch  9/15  loss 0.047
+  epoch 10/15  loss 0.054
+  epoch 11/15  loss 0.060
+  epoch 12/15  loss 0.067
+  epoch 13/15  loss 0.043
+  epoch 14/15  loss 0.061
+  epoch 15/15  loss 0.045
+training on harmonised views
+  epoch  1/15  loss 0.906
+  epoch  2/15  loss 0.766
+  epoch  3/15  loss 0.563
+  epoch  4/15  loss 0.516
+  epoch  5/15  loss 0.301
+  epoch  6/15  loss 0.305
+  epoch  7/15  loss 0.248
+  epoch  8/15  loss 0.255
+  epoch  9/15  loss 0.258
+  epoch 10/15  loss 0.170
+  epoch 11/15  loss 0.154
+  epoch 12/15  loss 0.174
+  epoch 13/15  loss 0.098
+  epoch 14/15  loss 0.087
+  epoch 15/15  loss 0.114
+level               MTF  clean-trained  harmonised
+clean             1.000          0.983       0.966
+na_0.120          0.922          0.983       0.966
+na_0.060          0.844          0.983       0.966
+na_0.045          0.792          0.983       0.966
+na_0.030          0.690          0.983       0.966
+na_0.020          0.541          0.974       0.966
+na_0.015          0.399          0.949       0.966
+na_0.010          0.154          0.906       0.966
+defocus_050um     0.824          0.983       0.966
+defocus_100um     0.765          0.983       0.966
+defocus_200um     0.556          0.983       0.966
+defocus_400um     0.064          0.940       0.966
+photons_1000      1.000          0.889       0.983
+photons_300       1.000          0.427       0.974
+photons_100       1.000          0.248       0.966
+photons_30        1.000          0.248       0.923
+photons_10        1.000          0.248       0.718
+Nyquist at the classifier input: 26.9 lp/mm (FOV 5.58 mm)

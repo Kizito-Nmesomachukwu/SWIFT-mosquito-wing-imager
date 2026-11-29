@@ -117,8 +117,10 @@ def plot(results, f_nyq, out):
         rs = [r for r in results if r["family"] == fam]
         a1.plot([r["mtf"] for r in rs], [r["accuracy"] for r in rs], mk + "-", color=c, lw=2.2, ms=8,
                 label="lower NA" if fam == "NA" else "defocus at NA 0.06")
-    a1.axvline(0.49, color="#888", ls="--", lw=1)
-    a1.text(0.5, 0.06, " design point\n NA 0.06", fontsize=11, color="#666", transform=a1.get_xaxis_transform())
+    m_design = float(im.otf_at(f_nyq, 0.06, 0))          # our objective, in focus
+    a1.axvline(m_design, color="#888", ls="--", lw=1)
+    a1.text(m_design - 0.01, 0.06, "design point\nNA 0.06 ", fontsize=11, color="#666", ha="right",
+            transform=a1.get_xaxis_transform())
     a1.axhline(clean, color="#2f9c95", lw=1, ls=":")
     a1.set_xlabel(f"MTF at the classifier Nyquist frequency ({f_nyq:.0f} lp/mm)")
     a1.set_ylabel("test accuracy"); a1.set_ylim(0, 1.05); a1.set_xlim(-0.05, 1.05)
@@ -135,9 +137,19 @@ def plot(results, f_nyq, out):
     fig.tight_layout(); fig.savefig(out)
 
 
+def replot(out_dir):
+    """Redraw the plot from results.csv (Nyquist frequency read from run.log)."""
+    with open(os.path.join(out_dir, "results.csv")) as f:
+        rs = [dict(r, param=float(r["param"]), mtf=float(r["mtf"]), accuracy=float(r["accuracy"]))
+              for r in csv.DictReader(f)]
+    f_nyq = float(open(os.path.join(out_dir, "run.log")).read().split("classifier input:")[1].split("lp/mm")[0])
+    plot(rs, f_nyq, os.path.join(out_dir, "accuracy_vs_quality.png"))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True)
+    ap.add_argument("--data")
+    ap.add_argument("--replot", help="redraw the plot of an earlier run folder and stop")
     ap.add_argument("--out", default="results")
     ap.add_argument("--model", choices=["small", "resnet18"], default="resnet18")
     ap.add_argument("--pretrained", action="store_true")
@@ -145,6 +157,8 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--test-frac", type=float, default=0.4)
     args = ap.parse_args()
+    if args.replot:
+        return replot(args.replot)
     os.makedirs(args.out, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(0)

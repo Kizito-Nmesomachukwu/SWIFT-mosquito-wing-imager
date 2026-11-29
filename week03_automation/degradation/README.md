@@ -13,6 +13,7 @@ the same quantity as in the Week 2 calculation (MTF = 0.49 at NA 0.06).
 | `prepare_dataset.py` | reads 4 taxa of the Sauer et al. (2024) wing dataset (zips downloaded from Dryad in a browser; Dryad refuses script downloads), cuts square crops of equal field of view |
 | `make_synthetic.py` | synthetic wings with one coarse and one fine feature, to test the pipeline without the dataset |
 | `run_study.py` | trains on clean crops, tests on every degradation level, writes `results.csv` and plots |
+| `harmonise.py` | trains a second classifier through the imager model (random blur, defocus, noise) and compares both |
 | `degradation_study_colab.ipynb` | the whole run on Colab (GPU) |
 | `results_synthetic/` | pipeline test on synthetic wings |
 
@@ -37,13 +38,65 @@ the value from the Week 2 hand calculation.
 - All crops share one field of view (1.15 × the longest wing), like the fixed field of the imager,
   and are resampled to 300 × 300 px for the classifier.
 
+## Result on real wings (Colab, 29.11.2026)
+
+294 wings of 4 taxa (An. plumbeus, Ae. albopictus, An. claviger, Cq. richiardii), 177 for training,
+117 for testing; ResNet-18 (ImageNet weights), 15 epochs, trained on clean crops only.
+Crops of 5.58 mm field at 300 px, so the classifier Nyquist frequency is 26.9 lp/mm
+(pixel size from an assumed 3.0 mm median wing length).
+
+| Level | MTF at 26.9 lp/mm | Accuracy |
+|---|---|---|
+| clean | 1.000 | 0.983 |
+| NA 0.06 (design) | 0.844 | 0.983 |
+| NA 0.03 / 0.02 / 0.01 | 0.690 / 0.541 / 0.154 | 0.949 / 0.923 / 0.855 |
+| defocus 100 / 200 / 400 µm | 0.765 / 0.556 / 0.064 | 0.983 / 0.940 / 0.863 |
+| 1000 / 300 / 100 photons | 1 | 0.342 / 0.333 / 0.248 |
+
+Blur costs little: no loss at the design NA and up to 100 µm defocus, and still 0.86 at NA 0.01.
+Noise breaks the classifier: 1000 photons per pixel already gives 0.34 (chance is 0.25),
+because it never saw noise during training. One test image is 0.9 %, so differences below
+about 2 % are not significant. Files: `results_real/`.
+
+![real](results_real/accuracy_vs_quality.png)
+
+One test wing at every level (centre of the crop, enlarged):
+
+![examples](results_real/examples.png)
+
+## Optical harmonisation (Colab, 29.11.2026)
+
+`harmonise.py` trains a second classifier on the same 177 wings, but each training image is
+passed through the imager model with a random NA (0.01 to 0.12), defocus (0 to 400 µm, in 30 %
+of the views) and photon count (10 to 3000); a third of the views stay clean. Both classifiers
+are tested on the same degraded test sets.
+
+| Level | Clean-trained | Harmonised |
+|---|---|---|
+| clean | 0.983 | 0.966 |
+| NA 0.01 | 0.906 | 0.966 |
+| defocus 400 µm | 0.940 | 0.966 |
+| 1000 photons | 0.889 | 0.983 |
+| 300 photons | 0.427 | 0.974 |
+| 100 photons | 0.248 | 0.966 |
+| 30 photons | 0.248 | 0.923 |
+| 10 photons | 0.248 | 0.718 |
+
+The harmonised classifier keeps 0.97 from NA 0.12 down to NA 0.01, up to 400 µm defocus
+and down to 100 photons per pixel, at the cost of 2 clean test images (0.983 to 0.966).
+The clean-trained classifier is not stable against noise: at 1000 photons it gave 0.34 in
+`run_study.py` and 0.89 here, with the same data and settings (only the random order of
+training differs). Training through the imager model removes this spread. Files: `results_harmonised/`.
+
+![harmonisation](results_harmonised/harmonisation.png)
+
 ## Pipeline test on synthetic wings (not a result about real wings)
 
 240 synthetic wings, 4 classes (dark tip patch yes/no × spot period 36 or 24 µm), small CNN.
 Clean accuracy 1.00; it drops to 0.85 at NA 0.12 and to 0.50 at NA 0.06, where only the coarse
 feature still separates the classes; below NA 0.02 it is at chance (0.25). The classifier was trained
-on sharp images only and loses the fine feature even where the eye sees little change. Whether real
-wings and a real classifier behave like this is what the Colab run on the dataset will show.
+on sharp images only and loses the fine feature even where the eye sees little change. The real-wing run above
+shows the same noise weakness but a much milder blur loss.
 
 ![synthetic](results_synthetic/accuracy_vs_quality.png)
 
@@ -55,11 +108,12 @@ python make_synthetic.py synth 60
 python run_study.py --data synth --model small --epochs 20 --out results_synthetic
 python prepare_dataset.py --out wings --zips zips   # real wings: the 4 zips from Dryad, downloaded in a browser
 python run_study.py --data wings --model resnet18 --pretrained --out results_real
+python harmonise.py --data wings --out results_harmonised
 ```
 
 ## Next
 
-Train with the imager model applied as augmentation and compare both curves: this is the first
-test of optical harmonisation (making images from different devices look alike to the classifier).
+Repeat with the real pixel size of the dataset and with crops of our 1.8 mm field, and test the
+harmonised classifier on images from our own imager once it is built.
 
 Data: F. G. Sauer et al., Sci. Rep. 14, 3094 (2024); data doi:10.5061/dryad.vx0k6djz9.

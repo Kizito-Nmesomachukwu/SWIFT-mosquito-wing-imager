@@ -1,0 +1,35 @@
+177 train, 117 test, classes ['Ae_albopictus', 'An_claviger', 'An_plumbeus', 'Cq_richiardii'], device cuda
+epoch  1/15  loss 0.626
+epoch  2/15  loss 0.270
+epoch  3/15  loss 0.227
+epoch  4/15  loss 0.167
+epoch  5/15  loss 0.091
+epoch  6/15  loss 0.126
+epoch  7/15  loss 0.150
+epoch  8/15  loss 0.134
+epoch  9/15  loss 0.066
+epoch 10/15  loss 0.071
+epoch 11/15  loss 0.083
+epoch 12/15  loss 0.114
+epoch 13/15  loss 0.064
+epoch 14/15  loss 0.097
+epoch 15/15  loss 0.081
+training 19 s
+clean            MTF  1.000  accuracy 0.983
+na_0.120         MTF  0.922  accuracy 0.983
+na_0.060         MTF  0.844  accuracy 0.983
+na_0.045         MTF  0.792  accuracy 0.974
+na_0.030         MTF  0.690  accuracy 0.949
+na_0.020         MTF  0.541  accuracy 0.923
+na_0.015         MTF  0.399  accuracy 0.906
+na_0.010         MTF  0.154  accuracy 0.855
+defocus_050um    MTF  0.824  accuracy 0.983
+defocus_100um    MTF  0.765  accuracy 0.983
+defocus_200um    MTF  0.556  accuracy 0.940
+defocus_400um    MTF  0.064  accuracy 0.863
+photons_1000     MTF  1.000  accuracy 0.342
+photons_300      MTF  1.000  accuracy 0.333
+photons_100      MTF  1.000  accuracy 0.248
+photons_30       MTF  1.000  accuracy 0.248
+photons_10       MTF  1.000  accuracy 0.248
+Nyquist at the classifier input: 26.9 lp/mm (FOV 5.58 mm)
