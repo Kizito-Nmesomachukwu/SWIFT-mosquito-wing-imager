@@ -1,0 +1,12 @@
+# serial link and plots
+pyserial
+matplotlib
+# degradation study
+numpy
+scipy
+scikit-image
+pillow
+requests
+torch
+torchvision
+# on the Raspberry Pi only: picamera2 (sudo apt install python3-picamera2)

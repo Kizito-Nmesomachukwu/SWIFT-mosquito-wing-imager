@@ -1,0 +1,258 @@
+// SWIFT slide imager: ESP32 stepper firmware
+// Moves the slide tray with a NEMA 17 stepper (STEP/DIR driver: TMC2208 or A4988),
+// finds position zero with a limit switch and switches the LED.
+// The Raspberry Pi sends one text command per line over USB serial (115200 baud).
+//
+// Commands                    Reply when accepted     Reply when finished
+//   HOME                      OK HOME                 DONE HOME pos=<steps>
+//   MOVE <n>  (relative)      OK MOVE <n>             DONE MOVE pos=<steps>
+//   GOTO <n>  (absolute)      OK GOTO <n>             DONE GOTO pos=<steps>
+//   NEXT      (one pitch)     OK NEXT                 DONE NEXT pos=<steps>
+//   PITCH <n> (set pitch)     OK PITCH <n>
+//   SPEED <n> (steps/s)       OK SPEED <n>
+//   LED <0-255> | ON | OFF    OK LED <duty>
+//   STATUS                    STATUS pos=.. homed=.. moving=.. switch=.. led=..
+//   STOP                      OK STOP                 (motion stops at once)
+//   OFF                       OK OFF                  (coils off, homing lost)
+// Errors start with ERR, for example ERR NOT_HOMED or ERR OUT_OF_RANGE.
+
+#include <Arduino.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+// ---------------- wiring (ESP32 DevKitC) ----------------
+const int PIN_STEP = 25;
+const int PIN_DIR  = 26;
+const int PIN_EN   = 27;   // LOW = driver enabled
+const int PIN_HOME = 33;   // limit switch to GND, pressed = LOW
+const int PIN_LED  = 32;   // PWM to the LED driver
+
+// ---------------- mechanics ----------------
+// 200 full steps per turn, 8 microsteps (TMC2208 default), pinion with
+// 20 teeth of module 1: one turn moves the rack by pi * 20 mm = 62.8 mm,
+// so 1600 / 62.8 = 25.5 steps per mm.
+const long  STEPS_PER_MM    = 25;
+const long  MAX_TRAVEL      = 180L * STEPS_PER_MM;  // soft limit, 180 mm
+const long  HOME_CLEAR      = 2L * STEPS_PER_MM;    // leave the switch after homing
+const long  HOME_MAX_STEPS  = 220L * STEPS_PER_MM;  // give up if no switch is found
+const float HOME_FAST       = 800.0;                // steps/s
+const float HOME_SLOW       = 150.0;
+const float V_START         = 200.0;
+const float ACCEL           = 2000.0;               // steps/s^2
+
+// ---------------- state ----------------
+enum Mode { IDLE, MOVING, HOME_SEEK, HOME_BACKOFF, HOME_FINE, HOME_LEAVE };
+Mode  mode       = IDLE;
+long  pos        = 0;         // current position in steps
+long  target     = 0;
+long  moveStart  = 0;
+long  homeCount  = 0;
+long  homeTotal  = 0;
+bool  homed      = false;
+float vMax       = 1600.0;    // steps/s, about 64 mm/s
+long  pitch      = 26L * STEPS_PER_MM;   // one slide width (26 mm)
+int   ledDuty    = 0;
+unsigned long lastStepUs = 0;
+unsigned long stepGapUs  = 5000;
+char  doneName[8] = "";
+
+char lineBuf[48];
+int  lineLen = 0;
+
+bool switchPressed() {
+  // three reads in a row must agree, filters contact bounce
+  int low = 0;
+  for (int i = 0; i < 3; i++) { if (digitalRead(PIN_HOME) == LOW) low++; delayMicroseconds(20); }
+  return low == 3;
+}
+
+void setLed(int duty) {
+  ledDuty = constrain(duty, 0, 255);
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(PIN_LED, ledDuty);         // core 3.x addresses the pin
+#else
+  ledcWrite(0, ledDuty);               // core 2.x addresses channel 0
+#endif
+}
+
+void stepOnce(int dir) {
+  digitalWrite(PIN_DIR, dir > 0 ? HIGH : LOW);
+  delayMicroseconds(2);
+  digitalWrite(PIN_STEP, HIGH);
+  delayMicroseconds(3);
+  digitalWrite(PIN_STEP, LOW);
+  pos += dir;
+}
+
+void startMove(long to, const char* name) {
+  target = to;
+  moveStart = pos;
+  strncpy(doneName, name, sizeof(doneName) - 1);
+  digitalWrite(PIN_EN, LOW);
+  mode = (to == pos) ? IDLE : MOVING;
+  stepGapUs = (unsigned long)(1e6 / V_START);
+  lastStepUs = micros();
+  if (mode == IDLE) { Serial.print("DONE "); Serial.print(name); Serial.print(" pos="); Serial.println(pos); }
+}
+
+// speed for the next step of a move: ramps up from V_START and down before the target
+float rampSpeed() {
+  float done = fabs((float)(pos - moveStart));
+  float left = fabs((float)(target - pos));
+  float up   = sqrtf(V_START * V_START + 2.0f * ACCEL * done);
+  float down = sqrtf(V_START * V_START + 2.0f * ACCEL * left);
+  float v = up < down ? up : down;
+  return v < vMax ? v : vMax;
+}
+
+void finish(const char* name) {
+  mode = IDLE;
+  Serial.print("DONE "); Serial.print(name); Serial.print(" pos="); Serial.println(pos);
+}
+
+void fail(const char* reason) {
+  mode = IDLE;
+  Serial.print("ERR "); Serial.println(reason);
+}
+
+void startHoming() {
+  digitalWrite(PIN_EN, LOW);
+  homed = false;
+  homeCount = 0;
+  homeTotal = 0;
+  // if the switch is already pressed, move off it first
+  mode = switchPressed() ? HOME_BACKOFF : HOME_SEEK;
+  lastStepUs = micros();
+}
+
+void runMotion() {
+  unsigned long now = micros();
+  switch (mode) {
+    case MOVING: {
+      if (now - lastStepUs < stepGapUs) return;
+      lastStepUs = now;
+      int dir = target > pos ? 1 : -1;
+      // a hit on the switch outside homing means the position is lost
+      if (dir < 0 && switchPressed()) { homed = false; fail("LIMIT_HIT"); return; }
+      stepOnce(dir);
+      if (pos == target) { finish(doneName); return; }
+      stepGapUs = (unsigned long)(1e6 / rampSpeed());
+      return;
+    }
+    case HOME_SEEK:            // fast towards the switch
+      if (now - lastStepUs < (unsigned long)(1e6 / HOME_FAST)) return;
+      lastStepUs = now;
+      if (switchPressed()) { homeCount = 0; mode = HOME_BACKOFF; return; }
+      if (++homeCount > HOME_MAX_STEPS) { fail("HOME_TIMEOUT"); return; }
+      stepOnce(-1);
+      return;
+    case HOME_BACKOFF:         // away until the switch opens, plus a margin
+      if (now - lastStepUs < (unsigned long)(1e6 / HOME_FAST)) return;
+      lastStepUs = now;
+      stepOnce(+1);
+      if (++homeTotal > HOME_MAX_STEPS) { fail("SWITCH_STUCK"); return; }
+      if (!switchPressed() && ++homeCount >= HOME_CLEAR) { homeCount = 0; mode = HOME_FINE; }
+      return;
+    case HOME_FINE:            // slow approach for a repeatable zero
+      if (now - lastStepUs < (unsigned long)(1e6 / HOME_SLOW)) return;
+      lastStepUs = now;
+      if (switchPressed()) { pos = 0; homed = true; homeCount = 0; mode = HOME_LEAVE; return; }
+      if (++homeCount > 4 * HOME_CLEAR) { fail("HOME_TIMEOUT"); return; }
+      stepOnce(-1);
+      return;
+    case HOME_LEAVE:           // stop just off the switch
+      if (now - lastStepUs < (unsigned long)(1e6 / HOME_SLOW)) return;
+      lastStepUs = now;
+      stepOnce(+1);
+      if (pos >= HOME_CLEAR) finish("HOME");
+      return;
+    default:
+      return;
+  }
+}
+
+bool requireHomed() {
+  if (!homed) { Serial.println("ERR NOT_HOMED"); return false; }
+  if (mode != IDLE) { Serial.println("ERR BUSY"); return false; }
+  return true;
+}
+
+void moveChecked(long to, const char* name, long arg) {
+  if (to < 0 || to > MAX_TRAVEL) { Serial.println("ERR OUT_OF_RANGE"); return; }
+  Serial.print("OK "); Serial.print(name); Serial.print(" "); Serial.println(arg);
+  startMove(to, name);
+}
+
+void handleCommand(char* line) {
+  for (char* p = line; *p; p++) *p = toupper(*p);
+  char* cmd = strtok(line, " \t");
+  char* arg = strtok(NULL, " \t");
+  if (!cmd) return;
+  long n = arg ? atol(arg) : 0;
+
+  if (!strcmp(cmd, "STATUS")) {
+    Serial.print("STATUS pos="); Serial.print(pos);
+    Serial.print(" homed="); Serial.print(homed ? 1 : 0);
+    Serial.print(" moving="); Serial.print(mode == IDLE ? 0 : 1);
+    Serial.print(" switch="); Serial.print(switchPressed() ? 1 : 0);
+    Serial.print(" led="); Serial.println(ledDuty);
+  } else if (!strcmp(cmd, "STOP")) {
+    mode = IDLE; Serial.println("OK STOP");
+  } else if (!strcmp(cmd, "HOME")) {
+    if (mode != IDLE) { Serial.println("ERR BUSY"); return; }
+    Serial.println("OK HOME"); startHoming();
+  } else if (!strcmp(cmd, "MOVE")) {
+    if (!arg) { Serial.println("ERR MISSING_ARG"); return; }
+    if (requireHomed()) moveChecked(pos + n, "MOVE", n);
+  } else if (!strcmp(cmd, "GOTO")) {
+    if (!arg) { Serial.println("ERR MISSING_ARG"); return; }
+    if (requireHomed()) moveChecked(n, "GOTO", n);
+  } else if (!strcmp(cmd, "NEXT")) {
+    if (requireHomed()) moveChecked(pos + pitch, "NEXT", pitch);
+  } else if (!strcmp(cmd, "PITCH")) {
+    if (n <= 0) { Serial.println("ERR BAD_VALUE"); return; }
+    pitch = n; Serial.print("OK PITCH "); Serial.println(pitch);
+  } else if (!strcmp(cmd, "SPEED")) {
+    if (n < 100 || n > 4000) { Serial.println("ERR BAD_VALUE"); return; }
+    vMax = n; Serial.print("OK SPEED "); Serial.println(n);
+  } else if (!strcmp(cmd, "LED")) {
+    if (!arg) { Serial.println("ERR MISSING_ARG"); return; }
+    int duty = !strcmp(arg, "ON") ? 255 : !strcmp(arg, "OFF") ? 0 : (int)n;
+    setLed(duty); Serial.print("OK LED "); Serial.println(ledDuty);
+  } else if (!strcmp(cmd, "OFF")) {
+    mode = IDLE; homed = false; digitalWrite(PIN_EN, HIGH); Serial.println("OK OFF");
+  } else {
+    Serial.println("ERR UNKNOWN");
+  }
+}
+
+void readSerial() {
+  while (Serial.available() > 0) {
+    char c = (char)Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') { lineBuf[lineLen] = 0; handleCommand(lineBuf); lineLen = 0; }
+    else if (lineLen < (int)sizeof(lineBuf) - 1) lineBuf[lineLen++] = c;
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_STEP, OUTPUT);
+  pinMode(PIN_DIR, OUTPUT);
+  pinMode(PIN_EN, OUTPUT);
+  pinMode(PIN_HOME, INPUT_PULLUP);
+  digitalWrite(PIN_EN, HIGH);          // coils off until the first command
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttach(PIN_LED, 5000, 8);        // 5 kHz, 8 bit
+#else
+  ledcSetup(0, 5000, 8); ledcAttachPin(PIN_LED, 0);
+#endif
+  setLed(0);
+  Serial.println("READY SWIFT-ESP32 v1");
+}
+
+void loop() {
+  readSerial();
+  runMotion();
+}
