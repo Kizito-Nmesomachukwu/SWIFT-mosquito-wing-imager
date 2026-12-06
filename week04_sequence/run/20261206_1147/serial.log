@@ -1,0 +1,172 @@
+    0.002  RX  READY SWIFT-ESP32 v1
+    0.006  TX  HOME
+    0.006  RX  OK HOME
+    4.634  RX  DONE HOME pos=50
+    4.634  TX  PITCH 375
+    4.634  RX  OK PITCH 375
+    4.634  TX  GOTO 1500
+    4.634  RX  OK GOTO 1500
+    6.226  RX  DONE GOTO pos=1500
+    6.286  TX  LED 255
+    6.286  RX  OK LED 255
+    6.546  --  flat frame: background 0.82, evenness 0.96 -> OK
+    6.546  TX  GOTO 250
+    6.546  RX  OK GOTO 250
+    8.000  RX  DONE GOTO pos=250
+    8.117  --  slide 1 loaded
+    8.117  TX  GOTO 1500
+    8.117  RX  OK GOTO 1500
+    9.576  RX  DONE GOTO pos=1500
+   10.593  --  slide 1 field 1 try 0: FAIL blur (sharp 2.59, bg 0.82)
+   12.155  --  slide 1 field 1 try 1: pass (sharp 5.48, bg 0.82)
+   12.240  TX  NEXT
+   12.241  RX  OK NEXT 375
+   12.948  RX  DONE NEXT pos=1875
+   13.931  --  slide 1 field 2 try 0: pass (sharp 5.94, bg 0.82)
+   14.013  TX  NEXT
+   14.014  RX  OK NEXT 375
+   14.722  RX  DONE NEXT pos=2250
+   15.689  --  slide 1 field 3 try 0: pass (sharp 5.37, bg 0.82)
+   15.771  TX  NEXT
+   15.771  RX  OK NEXT 375
+   16.480  RX  DONE NEXT pos=2625
+   17.639  --  slide 1 field 4 try 0: pass (sharp 4.97, bg 0.82)
+   17.639  TX  GOTO 4250
+   17.639  RX  OK GOTO 4250
+   19.356  RX  DONE GOTO pos=4250
+   19.356  --  slide 1 on the platform
+   19.356  TX  GOTO 250
+   19.356  RX  OK GOTO 250
+   22.719  RX  DONE GOTO pos=250
+   22.852  --  slide 2 loaded
+   22.852  TX  GOTO 1500
+   22.852  RX  OK GOTO 1500
+   24.311  RX  DONE GOTO pos=1500
+   25.316  --  slide 2 field 1 try 0: pass (sharp 5.81, bg 0.82)
+   25.466  TX  NEXT
+   25.466  RX  OK NEXT 375
+   26.174  RX  DONE NEXT pos=1875
+   27.658  --  slide 2 field 2 try 0: pass (sharp 7.15, bg 0.82)
+   27.769  TX  NEXT
+   27.770  RX  OK NEXT 375
+   28.476  RX  DONE NEXT pos=2250
+   29.521  --  slide 2 field 3 try 0: pass (sharp 5.63, bg 0.82)
+   29.612  TX  NEXT
+   29.613  RX  OK NEXT 375
+   30.319  RX  DONE NEXT pos=2625
+   31.391  --  slide 2 field 4 try 0: pass (sharp 6.64, bg 0.82)
+   31.391  TX  GOTO 4250
+   31.391  RX  OK GOTO 4250
+   33.111  RX  DONE GOTO pos=4250
+   33.111  --  slide 2 on the platform
+   33.111  TX  GOTO 250
+   33.111  RX  OK GOTO 250
+   36.466  RX  DONE GOTO pos=250
+   36.593  --  slide 3 loaded
+   36.593  TX  GOTO 1500
+   36.593  RX  OK GOTO 1500
+   38.047  RX  DONE GOTO pos=1500
+   39.331  --  slide 3 field 1 try 0: FAIL blur+bright (sharp 3.44, bg 1.00)
+   41.105  --  slide 3 field 1 try 1: FAIL blur (sharp 3.13, bg 0.82)
+   42.806  --  slide 3 field 1 try 2: FAIL blur (sharp 3.12, bg 0.82)
+   42.806  --  slide 3 field 1 FLAGGED: blur
+   42.806  --  slide 3: out of focus, reseat it after the run (no more blur retakes)
+   42.936  TX  NEXT
+   42.936  RX  OK NEXT 375
+   43.645  RX  DONE NEXT pos=1875
+   44.882  --  slide 3 field 2 try 0: FAIL blur (sharp 3.01, bg 0.82)
+   44.882  --  slide 3 field 2 FLAGGED: blur
+   45.032  TX  NEXT
+   45.032  RX  OK NEXT 375
+   45.740  RX  DONE NEXT pos=2250
+   46.848  --  slide 3 field 3 try 0: FAIL blur+bright (sharp 2.61, bg 1.00)
+   48.547  --  slide 3 field 3 try 1: FAIL blur (sharp 2.41, bg 0.82)
+   48.547  --  slide 3 field 3 FLAGGED: blur
+   48.644  TX  NEXT
+   48.644  RX  OK NEXT 375
+   49.352  RX  DONE NEXT pos=2625
+   50.524  --  slide 3 field 4 try 0: FAIL blur (sharp 1.96, bg 0.82)
+   50.524  --  slide 3 field 4 FLAGGED: blur
+   50.524  TX  GOTO 4250
+   50.524  RX  OK GOTO 4250
+   52.241  RX  DONE GOTO pos=4250
+   52.242  --  slide 3 on the platform
+   52.242  TX  GOTO 250
+   52.242  RX  OK GOTO 250
+   55.576  RX  DONE GOTO pos=250
+   55.676  --  slide 4 loaded
+   55.676  TX  GOTO 1500
+   55.676  RX  OK GOTO 1500
+   57.132  RX  DONE GOTO pos=1500
+   58.368  --  slide 4 field 1 try 0: pass (sharp 6.28, bg 0.82)
+   58.524  TX  NEXT
+   58.524  RX  OK NEXT 375
+   59.232  RX  DONE NEXT pos=1875
+   60.401  --  slide 4 field 2 try 0: pass (sharp 7.19, bg 0.82)
+   60.518  TX  NEXT
+   60.518  RX  OK NEXT 375
+   61.226  RX  DONE NEXT pos=2250
+   62.726  --  slide 4 field 3 try 0: pass (sharp 6.30, bg 0.82)
+   62.876  TX  NEXT
+   62.876  RX  OK NEXT 375
+   63.586  RX  DONE NEXT pos=2625
+   64.689  --  slide 4 field 4 try 0: pass (sharp 6.12, bg 0.82)
+   64.689  TX  GOTO 4250
+   64.690  RX  OK GOTO 4250
+   66.404  RX  DONE GOTO pos=4250
+   66.404  --  slide 4 on the platform
+   66.404  TX  GOTO 250
+   66.404  RX  OK GOTO 250
+   69.745  RX  DONE GOTO pos=250
+   69.888  --  slide 5 loaded
+   69.889  TX  GOTO 1500
+   69.889  RX  OK GOTO 1500
+   71.345  RX  DONE GOTO pos=1500
+   72.350  --  slide 5 field 1 try 0: FAIL dark (sharp 6.18, bg 0.59)
+   74.056  --  slide 5 field 1 try 1: FAIL dark (sharp 6.18, bg 0.59)
+   75.130  --  slide 5 field 1 try 2: pass (sharp 6.20, bg 0.78)
+   75.232  TX  NEXT
+   75.233  RX  OK NEXT 375
+   75.942  RX  DONE NEXT pos=1875
+   76.979  --  slide 5 field 2 try 0: pass (sharp 6.31, bg 0.78)
+   77.076  TX  NEXT
+   77.077  RX  OK NEXT 375
+   77.787  RX  DONE NEXT pos=2250
+   79.035  --  slide 5 field 3 try 0: pass (sharp 5.97, bg 0.78)
+   79.179  TX  NEXT
+   79.179  RX  OK NEXT 375
+   79.887  RX  DONE NEXT pos=2625
+   81.037  --  slide 5 field 4 try 0: pass (sharp 6.33, bg 0.78)
+   81.037  TX  GOTO 4250
+   81.037  RX  OK GOTO 4250
+   82.753  RX  DONE GOTO pos=4250
+   82.753  --  slide 5 on the platform
+   82.753  TX  GOTO 250
+   82.753  RX  OK GOTO 250
+   86.104  RX  DONE GOTO pos=250
+   86.251  --  slide 6 loaded
+   86.251  TX  GOTO 1500
+   86.251  RX  OK GOTO 1500
+   87.707  RX  DONE GOTO pos=1500
+   88.761  --  slide 6 field 1 try 0: pass (sharp 5.82, bg 0.78)
+   88.845  TX  NEXT
+   88.845  RX  OK NEXT 375
+   89.553  RX  DONE NEXT pos=1875
+   90.579  --  slide 6 field 2 try 0: pass (sharp 6.07, bg 0.78)
+   90.668  TX  NEXT
+   90.668  RX  OK NEXT 375
+   91.376  RX  DONE NEXT pos=2250
+   92.463  --  slide 6 field 3 try 0: pass (sharp 4.91, bg 0.78)
+   92.563  TX  NEXT
+   92.563  RX  OK NEXT 375
+   93.272  RX  DONE NEXT pos=2625
+   94.318  --  slide 6 field 4 try 0: pass (sharp 6.63, bg 0.78)
+   94.318  TX  GOTO 4250
+   94.318  RX  OK GOTO 4250
+   96.026  RX  DONE GOTO pos=4250
+   96.026  --  slide 6 on the platform
+   96.026  TX  LED 0
+   96.026  RX  OK LED 0
+   96.026  TX  GOTO 250
+   96.026  RX  OK GOTO 250
+   99.381  RX  DONE GOTO pos=250

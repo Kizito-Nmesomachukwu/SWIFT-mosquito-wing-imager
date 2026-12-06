@@ -1,0 +1,16 @@
+step,value
+Once per run: home + dark and flat frame,7.22 s
+tray back to the tower,3.35 s
+slide drops and rests,0.50 s
+moves to the 4 fields,3.58 s
+settle (4 x 0.3 s),1.20 s
+"capture (4 x 0.5 s, assumed)",2.00 s
+quality check (4 pictures),0.58 s
+push out to the platform,1.71 s
+"Machine time per slide, no retakes",12.93 s
+"Machine time per slide, this run (faults, retakes)",14.29 s
+One retake (settle + capture + check),1.44 s
+"Slides per hour, machine only",279
+Slides per hour with 5 s hand time per slide,201
+Slides per hour with 10 s hand time per slide,157
+"Slides per hour, this run with 10 s hand time",148
