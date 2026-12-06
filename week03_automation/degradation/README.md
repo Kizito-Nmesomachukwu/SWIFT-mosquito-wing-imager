@@ -13,7 +13,7 @@ the same quantity as in the Week 2 calculation (MTF = 0.49 at NA 0.06).
 | `prepare_dataset.py` | reads 4 taxa of the Sauer et al. (2024) wing dataset (zips downloaded from Dryad in a browser; Dryad refuses script downloads), cuts square crops of equal field of view |
 | `make_synthetic.py` | synthetic wings with one coarse and one fine feature, to test the pipeline without the dataset |
 | `run_study.py` | trains on clean crops, tests on every degradation level, writes `results.csv` and plots |
-| `harmonise.py` | trains a second classifier through the imager model (random blur, defocus, noise) and compares both |
+| `harmonise.py` | degradation-aware training: a second classifier trained through the imager model (random blur, defocus, noise), compared with the first |
 | `degradation_study_colab.ipynb` | the whole run on Colab (GPU) |
 | `results_synthetic/` | pipeline test on synthetic wings |
 
@@ -37,6 +37,26 @@ the value from the Week 2 hand calculation.
   This sets the absolute frequency scale, not the ranking of the levels.
 - All crops share one field of view (1.15 × the longest wing), like the fixed field of the imager,
   and are resampled to 300 × 300 px for the classifier.
+
+## Correction (09.12.2026)
+
+The results below hold with three limits, listed in the Week 4 log:
+
+- **Scale.** Every crop covers a fixed 5.58 mm field, so the study tests 26.9 lp/mm at the
+  classifier, not the 89.8 lp/mm of the Week 2 worst case (smallest *Ae. aegypti* wing, 1.67 mm).
+  At NA 0.06 the in-focus MTF is 0.84 here against 0.49 there. The blur and defocus margins below
+  hold at 26.9 lp/mm only. At 89.8 lp/mm the MTF at NA 0.06 is 0.29 at 100 µm defocus and almost 0
+  at 200 µm.
+- **Single runs.** Every accuracy is one training run. Two runs with the same data gave 0.34 and 0.89
+  at 1000 photons.
+- **Photon units.** Photons are counted per classifier pixel (300 px), which averages many sensor
+  pixels. The noise result describes the classifier, not yet the camera.
+- **Name.** What was called optical harmonisation is degradation-aware training (training through a
+  model of our imager). Optical harmonisation, correcting device images towards the reference
+  microscope, is a later step. File names are kept so the Week 3 links still work.
+
+The Week 5 rerun uses per-wing crops as in BNITM's pipeline, the 89.8 lp/mm worst case, 5 runs per
+level with the spread, and photons in camera units.
 
 ## Result on real wings (Colab, 29.11.2026)
 
@@ -64,14 +84,14 @@ One test wing at every level (centre of the crop, enlarged):
 
 ![examples](results_real/examples.png)
 
-## Optical harmonisation (Colab, 29.11.2026)
+## Degradation-aware training (Colab, 29.11.2026)
 
 `harmonise.py` trains a second classifier on the same 177 wings, but each training image is
 passed through the imager model with a random NA (0.01 to 0.12), defocus (0 to 400 µm, in 30 %
 of the views) and photon count (10 to 3000); a third of the views stay clean. Both classifiers
 are tested on the same degraded test sets.
 
-| Level | Clean-trained | Harmonised |
+| Level | Clean-trained | Degradation-aware |
 |---|---|---|
 | clean | 0.983 | 0.966 |
 | NA 0.01 | 0.906 | 0.966 |
@@ -82,13 +102,13 @@ are tested on the same degraded test sets.
 | 30 photons | 0.248 | 0.923 |
 | 10 photons | 0.248 | 0.718 |
 
-The harmonised classifier keeps 0.97 from NA 0.12 down to NA 0.01, up to 400 µm defocus
+The degradation-aware classifier keeps 0.97 from NA 0.12 down to NA 0.01, up to 400 µm defocus
 and down to 100 photons per pixel, at the cost of 2 clean test images (0.983 to 0.966).
 The clean-trained classifier is not stable against noise: at 1000 photons it gave 0.34 in
 `run_study.py` and 0.89 here, with the same data and settings (only the random order of
-training differs). Training through the imager model removes this spread. Files: `results_harmonised/`.
+training differs). Training through the imager model removed this spread in this run; both are tested on the same kind of degradation they could have seen in training, so this is not yet a test on a new device. Files: `results_harmonised/`.
 
-![harmonisation](results_harmonised/harmonisation.png)
+![degradation-aware training](results_harmonised/harmonisation.png)
 
 ## Pipeline test on synthetic wings (not a result about real wings)
 
@@ -113,7 +133,8 @@ python harmonise.py --data wings --out results_harmonised
 
 ## Next
 
-Repeat with the real pixel size of the dataset and with crops of our 1.8 mm field, and test the
-harmonised classifier on images from our own imager once it is built.
+Week 5: rerun with per-wing crops at 89.8 lp/mm, 5 runs per level, photons in camera units, and the
+real pixel size of the dataset (asked from BNITM). Then test the degradation-aware classifier on images
+from our own imager once it is built.
 
 Data: F. G. Sauer et al., Sci. Rep. 14, 3094 (2024); data doi:10.5061/dryad.vx0k6djz9.

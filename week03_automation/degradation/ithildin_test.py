@@ -28,7 +28,7 @@ LEVELS = [("clean", {}), ("na_0.060", dict(na=0.06)), ("na_0.020", dict(na=0.02)
           ("defocus_200um", dict(na=0.06, defocus_um=200)), ("defocus_400um", dict(na=0.06, defocus_um=400)),
           ("photons_1000", dict(photons=1000)), ("photons_300", dict(photons=300)),
           ("photons_100", dict(photons=100)), ("photons_30", dict(photons=30)), ("photons_10", dict(photons=10))]
-# Week 3 results on the same test split (4 taxa): clean-trained (run_study) and harmonised (harmonise.py)
+# Week 3 results on the same test split (4 taxa): clean-trained (run_study) and degradation-aware (harmonise.py)
 WEEK3 = {"clean": (0.983, 0.966), "na_0.060": (0.983, 0.966), "na_0.020": (0.923, 0.966), "na_0.010": (0.855, 0.966),
          "defocus_200um": (0.940, 0.966), "defocus_400um": (0.863, 0.966), "photons_1000": (0.342, 0.983),
          "photons_300": (0.333, 0.974), "photons_100": (0.248, 0.966), "photons_30": (0.248, 0.923),

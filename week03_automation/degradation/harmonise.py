@@ -1,4 +1,4 @@
-"""Optical harmonisation test: train with the imager model as augmentation.
+"""Degradation-aware training: train with the imager model as augmentation.
 
 Two classifiers on the same split: one trained on clean crops only (as in run_study.py),
 one trained on crops passed through the imager model with random NA, defocus and photon
@@ -80,7 +80,7 @@ def train(model, pool, ys, epochs, lr, dev, clean_share=0.35, seed=0):
 def plot(rows, f_nyq, out):
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.6), dpi=220)
     style = {"clean": ("#2f4f7f", "o", "trained on clean images"),
-             "harmonised": ("#d0782f", "s", "trained through the imager model")}
+             "harmonised": ("#d0782f", "s", "degradation-aware training")}
     for m, (c, mk, lab) in style.items():
         rs = sorted((r for r in rows if r["model"] == m and r["family"] in ("clean", "NA")),
                     key=lambda r: r["mtf"])
@@ -114,7 +114,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=15)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--views", type=int, default=6, help="degraded versions per training image")
-    ap.add_argument("--clean-share", type=float, default=0.35, help="share of clean views in harmonised training")
+    ap.add_argument("--clean-share", type=float, default=0.35, help="share of clean views in degradation-aware training")
     ap.add_argument("--test-frac", type=float, default=0.4)
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
