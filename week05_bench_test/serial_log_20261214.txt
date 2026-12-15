@@ -1,0 +1,10 @@
+STATUS pos=0 homed=0 moving=0 switch=0 led=0
+OK HOME
+ERR HOME_TIMEOUT
+STATUS pos=-5500 homed=0 moving=0 switch=1 led=0
+STATUS pos=-5500 homed=0 moving=0 switch=0 led=0
+OK HOME
+ERR HOME_TIMEOUT
+OK HOME
+DONE HOME pos=50
+OK MOVE 200
